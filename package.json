@@ -1,0 +1,61 @@
+{
+  "name": "@gravity8/lunisolar",
+  "version": "0.1.0",
+  "description": "Korean, Chinese and Vietnamese lunisolar calendars — solar↔lunar conversion with leap months, 24 solar terms, sexagenary cycle (four pillars) and manseryeok, with each country's time zone history, verified day by day against official almanacs.",
+  "keywords": [
+    "lunar",
+    "lunisolar",
+    "calendar",
+    "chinese-calendar",
+    "korean-calendar",
+    "vietnamese-calendar",
+    "am-lich",
+    "음력",
+    "만세력",
+    "农历",
+    "solar-terms",
+    "sexagenary",
+    "ganzhi",
+    "four-pillars"
+  ],
+  "license": "MIT",
+  "author": "Gravity8",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/TeamGravity8/lunisolar.git"
+  },
+  "homepage": "https://github.com/TeamGravity8/lunisolar#readme",
+  "bugs": "https://github.com/TeamGravity8/lunisolar/issues",
+  "type": "module",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "NOTICE.md"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test \"test/*.test.ts\"",
+    "data:official": "node scripts/build-official-data.ts",
+    "examples": "node examples/basic.ts",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "check:readme": "node scripts/check-readme-translations.ts",
+    "check:internal-refs": "node scripts/check-internal-refs.ts"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.4",
+    "typescript": "6.0.3"
+  }
+}

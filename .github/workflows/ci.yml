@@ -1,0 +1,77 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  internal-refs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      # The pattern list is a secret so that it never appears in logs. Pull requests from forks cannot read
+      # secrets, so they skip this step; the check runs again on main after merge (see CONTRIBUTING.md).
+      - name: Check for internal references
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        run: node scripts/check-internal-refs.ts
+        env:
+          INTERNAL_REF_PATTERNS: ${{ secrets.INTERNAL_REF_PATTERNS }}
+      - name: Skip for pull requests from forks
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository
+        run: echo "Pull requests from forks cannot read the pattern secret; the check runs on main after merge."
+
+  readme:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: node scripts/check-readme-translations.ts
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - run: npm run examples
+      - name: Official-almanac table is up to date
+        run: npm run data:official && git diff --exit-code src/data/official.ts
+
+  runtime-node18:
+    # The build runs on Node 18; tests run TypeScript directly and need Node 22+.
+    runs-on: ubuntu-latest
+    needs: test
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci && npm run build
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 18
+      - name: Build runs on Node 18
+        run: |
+          node -e "import('./dist/index.js').then(L => { const d = L.solarToLunar({ year: 2024, month: 2, day: 10 }, 'KR'); if (d.month !== 1 || d.day !== 1) process.exit(1); console.log(d) })"
