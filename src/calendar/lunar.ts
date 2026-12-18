@@ -64,7 +64,8 @@ export function lunarYear(year: number, country: Country): LunarYearInfo {
 }
 
 function monthContaining(jdn: number, country: Country, yearGuess: number): LunarMonthInfo {
-  let year = yearGuess;
+  // The Gregorian year can be one past the lunar year (January of the year after), so keep the guess within range.
+  let year = Math.min(Math.max(yearGuess, MIN_LUNAR_YEAR), MAX_LUNAR_YEAR);
   for (let tries = 0; tries < 3; tries++) {
     const months = lunarYear(year, country).months;
     const first = months[0];
