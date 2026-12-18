@@ -2,7 +2,7 @@
 
 This project follows [Semantic Versioning](https://semver.org/). A fix that changes a result (the lunar date of any day, a solar term date) lists the affected dates.
 
-## 0.1.0 — unreleased
+## 0.1.0 — 2026-12-18
 
 - Korean, Chinese and Vietnamese solar ↔ lunar conversion with leap months and each country's calendar-time history
 - 24 solar terms with instants, sexagenary cycle (four pillars), perpetual-calendar day and month views

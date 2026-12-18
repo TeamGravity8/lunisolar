@@ -55,6 +55,8 @@ jobs:
       - run: npm test
       - run: npm run build
       - run: npm run examples
+      - name: Check package contents
+        run: node scripts/check-pack.ts
       - name: Official-almanac table is up to date
         run: npm run data:official && git diff --exit-code src/data/official.ts
 
