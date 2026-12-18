@@ -28,9 +28,9 @@ This is a public repository. Do not include references to private systems — is
 
 ## Releases
 
-1. Describe the change in `CHANGELOG.md` and bump `version` in `package.json`.
-2. Merge to `main` and tag `v<version>`.
-3. Maintainers publish to npm.
+1. In a pull request, describe the change in `CHANGELOG.md` (with the date) and bump `version` in `package.json`.
+2. After merging, tag the merge commit `v<version>` and push the tag.
+3. A maintainer runs the **Publish** workflow on that tag. It publishes with npm Trusted Publishing (OIDC, with provenance) — there is no npm token in the repository. `npm run check:pack` inspects the package first; a published version can never be replaced.
 
 ## Scope
 

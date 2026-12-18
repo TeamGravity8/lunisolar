@@ -1,0 +1,62 @@
+# Publishes the package to npm with Trusted Publishing (OIDC) — no stored npm token.
+#
+# Prerequisite (once, on npmjs.com → @gravity8/lunisolar → Settings → Trusted Publisher):
+#   GitHub Actions · Organization TeamGravity8 · Repository lunisolar · Workflow publish.yml
+#
+# Run it manually on a release tag (v<version>). It publishes the version in package.json if npm does not have it yet,
+# with provenance (the repository is public).
+name: Publish
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: npm-publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+  id-token: write # OIDC token for Trusted Publishing and provenance
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Require a release tag that matches package.json
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          if [ "${GITHUB_REF}" != "refs/tags/v${version}" ]; then
+            echo "::error::Run this workflow on tag v${version} (got ${GITHUB_REF})"
+            exit 1
+          fi
+
+      # Node 24 bundles npm 11, which supports Trusted Publishing. Do not set registry-url:
+      # a token-based .npmrc would bypass OIDC.
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+
+      - name: Check package contents
+        run: node scripts/check-pack.ts
+        env:
+          INTERNAL_REF_PATTERNS: ${{ secrets.INTERNAL_REF_PATTERNS }}
+
+      - name: Publish
+        # Never set NPM_TOKEN or NODE_AUTH_TOKEN — a static token would skip OIDC.
+        run: |
+          set -euo pipefail
+          name="$(node -p "require('./package.json').name")"
+          version="$(node -p "require('./package.json').version")"
+          if npm view "${name}@${version}" version >/dev/null 2>&1; then
+            echo "${name}@${version} is already published; nothing to do"
+          else
+            npm publish --access public --provenance --ignore-scripts
+          fi

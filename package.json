@@ -50,9 +50,10 @@
     "test": "node --test \"test/*.test.ts\"",
     "data:official": "node scripts/build-official-data.ts",
     "examples": "node examples/basic.ts",
-    "prepublishOnly": "npm run typecheck && npm test && npm run build",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build && npm run check:pack",
     "check:readme": "node scripts/check-readme-translations.ts",
-    "check:internal-refs": "node scripts/check-internal-refs.ts"
+    "check:internal-refs": "node scripts/check-internal-refs.ts",
+    "check:pack": "node scripts/check-pack.ts"
   },
   "devDependencies": {
     "@types/node": "24.19.4",
